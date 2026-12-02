@@ -33,23 +33,44 @@ word_opu = ["not"]
 
 boolean_cte = ["true",
                "flase"]
-# gloabas
-tokens = []
+
+#global variables
+
+tokens = [] # ident, opu, opd, keyword, cte, separator make it a type for later to do  
+line = 1 
+col = 0 
+ch_line = 1
+ch_col = 0 
+
 
 # definitions
+def ch_read(f):
+    global line, col, ch_line, ch_col  
+
+    ch = f.read(1)
+    col += 1 
+    ch_line, ch_col = line, col 
+
+    if ch == '\n':
+        line += 1 
+        col = 0 
+
+    return ch 
+
+
+
 def send(token_type, word):
     tokens.append((token_type, word)) # a tupple (token_type, word)
-                                      # token_types:
-                                      # ident, opu, opd, keyword, cte, separator 
 
 def error(message):
     # later todo : find a way to manipulate errors using this one function
-    print("lexical error:", message)
+
+    print(f"l{ch_line}:c{ch_col}: {message}")
     raise SystemExit
 
 def state_identifier(ch, word_chars, f):
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch.isalnum() or ch == "_":
          return state_identifier(ch, word_chars, f)
@@ -71,44 +92,11 @@ def state_identifier(ch, word_chars, f):
 
     else:
         word = "".join(word_chars)
-        error(f"illegal character '{ch}' after '{word}'")
-
-# def state_(ch, word_chars, f):
-#     word_chars.append(ch)
-#     ch = f.read(1)
-    
-#     if ch == "" or ch.isspace():
-#         word = "".join(word_chars)
-#         send("opb", word)
-
-#     elif ch.isalpha():  
-#         word = "".join(word_chars)
-#         send("opu", word)
-#         return state_identifier(ch, [], f)
-
-#     elif ch.isdigit():
-#         word = "".join(word_chars)
-#         send("opu", word)
-#         # return state_digit(ch, [], f)
-
-#     elif ch == "(":
-#         word = "".join(word_chars)
-#         send("opu", word)
-#         # return state_separator(ch, [], f)
-
-#    print(f"[state_number] word={''.join(word_chars)!r} next={ch!r}")              
-# word_chars.appned(ch)
-# the break
-# the else 
-#     else:
-#         word = "".join(word_chars)
-#         error(f"illegal character '{ch}' after '{word}'")
-
-
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_number(ch, word_chars, f): 
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
@@ -120,15 +108,15 @@ def state_number(ch, word_chars, f):
     elif ch == ".":
         word_chars.append(ch)
 
-        ch = f.read(1)
+        ch = ch_read(f)
         if not ch.isdigit():
             word = "".join(word_chars)
-            error(f"illegal character '{ch}' after '{word}'")
+            error(f"lexical error, illegal character '{ch}' after '{word}'")
 
         else:
             word_chars.append(ch)
             while True:
-                ch = f.read(1) 
+                ch = ch_read(f) 
 
                 if ch.isdigit():
                     word_chars.append(ch)
@@ -141,16 +129,16 @@ def state_number(ch, word_chars, f):
 
                 else:
                     word = "".join(word_chars) 
-                    error(f"illegal character '{ch}' after '{word}'")
+                    error(f"lexical error, illegal character '{ch}' after '{word}'")
 
     else:
         word = "".join(word_chars)
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 
 def state_zero (ch, word_chars, f):
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
@@ -158,21 +146,21 @@ def state_zero (ch, word_chars, f):
 
     elif ch == '0':
         word = "".join(word_chars)
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
     elif ch == ".":
         word_chars.append(ch)
 
-        ch = f.read(1)
+        ch = ch_read(f)
         if not ch.isdigit():
             word = "".join(word_chars)
-            error(f"illegal character '{ch}' after '{word}'")
+            error(f"lexical error, illegal character '{ch}' after '{word}'")
 
         else:
             word_chars.append(ch)
 
             while True:
-                ch = f.read(1) 
+                ch = ch_read(f) 
 
                 if ch.isdigit():
                     word_chars.append(ch)
@@ -185,26 +173,26 @@ def state_zero (ch, word_chars, f):
 
                 else:
                     word = "".join(word_chars) 
-                    error(f"illegal character '{ch}' after '{word}'")
+                    error(f"lexical error, illegal character '{ch}' after '{word}'")
 
     else:
         word = "".join(word_chars) 
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_comma(ch, word_chars, f):
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
         send("separator", word)
     else:
         word = "".join(word_chars) 
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_dots(ch, word_chars, f):
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 ## ( x  _
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
@@ -215,40 +203,37 @@ def state_dots(ch, word_chars, f):
 
     else:
         word = "".join(word_chars) 
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_operator(ch, word_chars, f):
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
         send("operator", word)
     else:
         word = "".join(word_chars) 
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_lessthan(ch, word_chars, f): 
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
         send("separator", word)
 
-    elif ch == '>':   
-        return state_operator(ch, word_chars, f)
-
-    elif ch == '=':   
+    elif ch == '>' or ch == '=':   
         return state_operator(ch, word_chars, f)
 
     else: 
         word = "".join(word_chars)
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
 
 def state_morethan(ch, word_chars, f): 
     word_chars.append(ch)
-    ch = f.read(1)
+    ch = ch_read(f)
 
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
@@ -258,12 +243,12 @@ def state_morethan(ch, word_chars, f):
         return state_operator(ch, word_chars, f)
     else: 
         word = "".join(word_chars)
-        error(f"illegal character '{ch}' after '{word}'")
+        error(f"lexical error, illegal character '{ch}' after '{word}'")
     
 # main    
 with open("program.txt", encoding="utf-8") as f:
     while True:
-        ch = f.read(1)
+        ch = ch_read(f)
 
         if ch == "":
             break
@@ -293,7 +278,5 @@ with open("program.txt", encoding="utf-8") as f:
 
         elif ch == '>':
             state_morethan(ch, [], f)
-
-        
-
-print(tokens) 
+   
+print(tokens)
