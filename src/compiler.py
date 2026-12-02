@@ -11,7 +11,7 @@ keywords = ["program",
             "int",
             "double",
             "bool",
-            "function"
+            "function",
             "if",
             "then",
             "else",
@@ -73,34 +73,193 @@ def state_identifier(ch, word_chars, f):
         word = "".join(word_chars)
         error(f"illegal character '{ch}' after '{word}'")
 
-def state_(ch, word_chars, f):
+# def state_(ch, word_chars, f):
+#     word_chars.append(ch)
+#     ch = f.read(1)
+    
+#     if ch == "" or ch.isspace():
+#         word = "".join(word_chars)
+#         send("opb", word)
+
+#     elif ch.isalpha():  
+#         word = "".join(word_chars)
+#         send("opu", word)
+#         return state_identifier(ch, [], f)
+
+#     elif ch.isdigit():
+#         word = "".join(word_chars)
+#         send("opu", word)
+#         # return state_digit(ch, [], f)
+
+#     elif ch == "(":
+#         word = "".join(word_chars)
+#         send("opu", word)
+#         # return state_separator(ch, [], f)
+
+#    print(f"[state_number] word={''.join(word_chars)!r} next={ch!r}")              
+# word_chars.appned(ch)
+# the break
+# the else 
+#     else:
+#         word = "".join(word_chars)
+#         error(f"illegal character '{ch}' after '{word}'")
+
+
+
+def state_number(ch, word_chars, f): 
     word_chars.append(ch)
     ch = f.read(1)
-    
+
     if ch == "" or ch.isspace():
         word = "".join(word_chars)
-        send("opb", word)
-
-    elif ch.isalpha():  
-        word = "".join(word_chars)
-        send("opu", word)
-        return state_identifier(ch, [], f)
+        send("cte", word)
 
     elif ch.isdigit():
-        word = "".join(word_chars)
-        send("opu", word)
-        # return state_digit(ch, [], f)
+        return state_number(ch, word_chars, f)
 
-    elif ch == "(":
-        word = "".join(word_chars)
-        send("opu", word)
-        # return state_separator(ch, [], f)
+    elif ch == ".":
+        word_chars.append(ch)
+
+        ch = f.read(1)
+        if not ch.isdigit():
+            word = "".join(word_chars)
+            error(f"illegal character '{ch}' after '{word}'")
+
+        else:
+            word_chars.append(ch)
+            while True:
+                ch = f.read(1) 
+
+                if ch.isdigit():
+                    word_chars.append(ch)
+                    continue
+
+                elif ch.isspace() or ch == "":
+                    word = "".join(word_chars) 
+                    send("cte", word)
+                    break
+
+                else:
+                    word = "".join(word_chars) 
+                    error(f"illegal character '{ch}' after '{word}'")
 
     else:
         word = "".join(word_chars)
         error(f"illegal character '{ch}' after '{word}'")
 
 
+def state_zero (ch, word_chars, f):
+    word_chars.append(ch)
+    ch = f.read(1)
+
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("cte", word)
+
+    elif ch == '0':
+        word = "".join(word_chars)
+        error(f"illegal character '{ch}' after '{word}'")
+
+    elif ch == ".":
+        word_chars.append(ch)
+
+        ch = f.read(1)
+        if not ch.isdigit():
+            word = "".join(word_chars)
+            error(f"illegal character '{ch}' after '{word}'")
+
+        else:
+            word_chars.append(ch)
+
+            while True:
+                ch = f.read(1) 
+
+                if ch.isdigit():
+                    word_chars.append(ch)
+                    continue
+
+                elif ch.isspace() or ch == "":
+                    word = "".join(word_chars) 
+                    send("cte", word)
+                    break
+
+                else:
+                    word = "".join(word_chars) 
+                    error(f"illegal character '{ch}' after '{word}'")
+
+    else:
+        word = "".join(word_chars) 
+        error(f"illegal character '{ch}' after '{word}'")
+
+def state_comma(ch, word_chars, f):
+    word_chars.append(ch)
+    ch = f.read(1)
+
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("separator", word)
+    else:
+        word = "".join(word_chars) 
+        error(f"illegal character '{ch}' after '{word}'")
+
+def state_dots(ch, word_chars, f):
+    word_chars.append(ch)
+    ch = f.read(1)
+## ( x  _
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("separator", word)
+
+    elif ch == '=': 
+        return state_comma(ch, word_chars, f)  
+
+    else:
+        word = "".join(word_chars) 
+        error(f"illegal character '{ch}' after '{word}'")
+
+def state_operator(ch, word_chars, f):
+    word_chars.append(ch)
+    ch = f.read(1)
+
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("operator", word)
+    else:
+        word = "".join(word_chars) 
+        error(f"illegal character '{ch}' after '{word}'")
+
+def state_lessthan(ch, word_chars, f): 
+    word_chars.append(ch)
+    ch = f.read(1)
+
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("separator", word)
+
+    elif ch == '>':   
+        return state_operator(ch, word_chars, f)
+
+    elif ch == '=':   
+        return state_operator(ch, word_chars, f)
+
+    else: 
+        word = "".join(word_chars)
+        error(f"illegal character '{ch}' after '{word}'")
+
+def state_morethan(ch, word_chars, f): 
+    word_chars.append(ch)
+    ch = f.read(1)
+
+    if ch == "" or ch.isspace():
+        word = "".join(word_chars)
+        send("separator", word)
+
+    elif ch == '=':   
+        return state_operator(ch, word_chars, f)
+    else: 
+        word = "".join(word_chars)
+        error(f"illegal character '{ch}' after '{word}'")
+    
 # main    
 with open("program.txt", encoding="utf-8") as f:
     while True:
@@ -108,14 +267,33 @@ with open("program.txt", encoding="utf-8") as f:
 
         if ch == "":
             break
-        # elif ch.isspace():
-        #     continue
+        elif ch.isspace():
+            continue
 
         elif ch.isalpha() or ch == "_":
             state_identifier(ch, [], f)
 
-        # elif condition 
-        #     state_X
+        elif ch == '0': 
+            state_zero(ch, [], f)
 
+        elif ch.isdigit():
+            state_number(ch, [], f)
+
+        elif ch == ';' or ch == ',':
+            state_comma(ch, [], f)
+
+        elif ch == ':':
+            state_dots(ch, [], f) 
+
+        elif ch == '+' or '-' or '*' or '/' or '=': 
+            state_operator(ch, [], f)
+
+        elif ch == '<':
+            state_lessthan(ch, [], f)
+
+        elif ch == '>':
+            state_morethan(ch, [], f)
+
+        
 
 print(tokens) 

@@ -1,0 +1,23 @@
+	we define :
+		line
+		col
+		ch_line
+		ch_col
+
+	we define a function ch_read(f)
+
+	// reads the curent char search how (f.read())
+
+	col ++
+	ch_line , ch_col = line , col
+
+	if ch == '\n':
+	 line ++
+	col 0
+
+	return ch
+
+error (message)
+
+print(f"line {ch_lien} , col {ch_col} : {message}")
+raise SystemExit 
